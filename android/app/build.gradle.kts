@@ -11,6 +11,21 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Dependency locking for :app (app/gradle.lockfile). The Flutter plugin subprojects live in
+// the pub cache and are not locked themselves, but their external dependencies are part of
+// :app's classpaths and are pinned here. Flutter engine artifacts (io.flutter) are versioned
+// by the pinned Flutter SDK (release.yml, checked by scripts/check-flutter-version.sh), so
+// they are left out. Refresh from android/ with:
+//   ./gradlew lockDependencies --write-locks
+dependencyLocking {
+    lockAllConfigurations()
+    ignoredDependencies.add("io.flutter:*")
+    // kotlin-stdlib-common 2.x is an empty shim (no files, depends only on the locked
+    // kotlin-stdlib). Gradle leaves it out of some lock entries but still validates it,
+    // which fails builds, so it is excluded.
+    ignoredDependencies.add("org.jetbrains.kotlin:kotlin-stdlib-common")
+}
+
 // Standard Android release-signing setup per
 // https://docs.flutter.dev/deployment/android#signing-the-app.
 // Credentials live in `android/key.properties` (gitignored). Template

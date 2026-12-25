@@ -56,3 +56,10 @@ subprojects {
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
+
+// Only :app has dependency locking (see app/build.gradle.kts).
+tasks.register("lockDependencies") {
+    group = "help"
+    description = "Resolves every :app configuration. Run with --write-locks to refresh app/gradle.lockfile."
+    dependsOn(":app:dependencies")
+}
